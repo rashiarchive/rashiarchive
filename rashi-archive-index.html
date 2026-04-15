@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashi Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root { --green:#1f3d2b; --brown:#2b1a12; --bg:#f5f3ef; }
+body { margin:0; font-family:'Inter'; background:var(--bg); color:var(--brown);}
+header { padding:16px; background:white; text-align:center; font-family:'UnifrakturCook'; font-size:24px; }
+.gallery { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px; }
+.card { background:white; border-radius:12px; overflow:hidden; position:relative; cursor:pointer; }
+.card img { width:100%; display:block; }
+.card h4 { margin:10px; font-size:14px; }
+.heart { position:absolute; top:10px; right:10px; font-size:18px; }
+.detail { position:fixed; inset:0; background:white; transform:translateX(100%); transition:.4s; }
+.detail.active { transform:translateX(0); }
+.slider { display:flex; overflow-x:auto; }
+.slider img { width:100%; flex-shrink:0; }
+button { width:100%; padding:12px; border:none; background:var(--green); color:white; }
+@media(min-width:768px){ .gallery{grid-template-columns:repeat(3,1fr);} }
+</style>
+</head>
+<body>
+<header>Rashi Archive</header>
+
+<section class="gallery" id="gallery"></section>
+
+<div class="detail" id="detail"></div>
+
+<script>
+const products = [
+  {id:1,name:"Archive Jacket",images:["https://via.placeholder.com/400"]},
+  {id:2,name:"Vintage Tee",images:["https://via.placeholder.com/400"]}
+];
+
+let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+function load(){
+ const el=document.getElementById('gallery');
+ el.innerHTML='';
+ products.forEach(p=>{
+  const liked = wishlist.includes(p.id);
+  el.innerHTML+=`
+  <div class="card" onclick="openDetail(${p.id})">
+    <div class="heart" onclick="event.stopPropagation();toggle(${p.id})">${liked?'♥':'♡'}</div>
+    <img src="${p.images[0]}">
+    <h4>${p.name}</h4>
+  </div>`;
+ });
+}
+
+function openDetail(id){
+ const p = products.find(x=>x.id===id);
+ const el=document.getElementById('detail');
+ el.innerHTML=`
+ <div>
+  <div class="slider">
+   ${p.images.map(img=>`<img src="${img}">`).join('')}
+  </div>
+  <h2 style="padding:16px">${p.name}</h2>
+  <button onclick="closeDetail()">Back</button>
+ </div>`;
+ el.classList.add('active');
+}
+
+function closeDetail(){ document.getElementById('detail').classList.remove('active'); }
+
+function toggle(id){
+ if(wishlist.includes(id)) wishlist=wishlist.filter(x=>x!==id);
+ else wishlist.push(id);
+ localStorage.setItem('wishlist',JSON.stringify(wishlist));
+ load();
+}
+
+load();
+</script>
+</body>
+</html>
